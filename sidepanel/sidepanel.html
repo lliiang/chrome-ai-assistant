@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Chat Assistant</title>
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="../lib/highlightjs.min.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-title">
+        <div class="logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span>AI Chat</span>
+      </div>
+      <div class="header-links">
+        <a href="https://github.com/ai-chat-assistant/chrome-extension" target="_blank" class="header-link" title="GitHub">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/>
+          </svg>
+        </a>
+        <a href="https://docs.ai-chat.dev" target="_blank" class="header-link" title="产品文档">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+          </svg>
+          文档
+        </a>
+      </div>
+      <div class="header-actions">
+        <button id="settings-btn" class="icon-btn" title="设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v4m0 14v4m-9.66-9.66l2.83 2.83m11.32 0l2.83-2.83M1 12h4m14 0h4m-2.83-9.66l-2.83 2.83m0 11.32l2.83 2.83"/>
+          </svg>
+        </button>
+        <button id="clear-chat-btn" class="icon-btn" title="清空对话">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel hidden">
+      <!-- Tabs -->
+      <div class="settings-tabs">
+        <button class="settings-tab active" id="models-tab">模型</button>
+        <button class="settings-tab" id="appearance-tab">外观</button>
+      </div>
+
+      <!-- Models Panel -->
+      <div id="models-panel" class="settings-tab-panel">
+        <div id="model-list-container" class="model-list-container"></div>
+        <button id="add-model-btn" class="btn-add-model">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          添加模型
+        </button>
+
+        <!-- Model Edit Form -->
+        <div id="model-edit-form" class="model-edit-form hidden">
+          <div class="form-header">
+            <h4 id="model-form-title">添加模型</h4>
+          </div>
+
+          <div class="form-group">
+            <label>模型名称（显示用）</label>
+            <input type="text" id="edit-model-name" placeholder="例如：GPT-4o" />
+          </div>
+
+          <div class="form-group">
+            <label>API 提供商</label>
+            <select id="edit-model-provider">
+              <option value="openai">OpenAI</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="siliconflow">SiliconFlow</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="azure">Azure OpenAI</option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>模型 ID</label>
+            <input type="text" id="edit-model-model" list="model-suggestions" placeholder="gpt-4o-mini" />
+            <datalist id="model-suggestions"></datalist>
+          </div>
+
+          <div class="form-group">
+            <label>API Key</label>
+            <input type="password" id="edit-model-apikey" placeholder="sk-..." />
+          </div>
+
+          <div class="form-group hidden" id="edit-baseurl-group">
+            <label>Base URL（可选）</label>
+            <input type="text" id="edit-model-baseurl" placeholder="https://api.example.com/v1" />
+          </div>
+
+          <div class="form-group">
+            <label>自定义请求头（JSON，可选）</label>
+            <textarea id="edit-model-headers" rows="2" placeholder='{"X-Custom": "value"}'></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Temperature</label>
+              <input type="range" id="edit-model-temperature" min="0" max="2" step="0.1" value="0.7" />
+              <span class="range-display" id="temperature-edit-value">0.7</span>
+            </div>
+            <div class="form-group half">
+              <label>Max Tokens</label>
+              <input type="number" id="edit-model-maxtokens" value="4096" min="256" max="32768" step="256" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="save-model-btn" class="btn-primary">保存</button>
+            <button id="cancel-model-btn" class="btn-secondary">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appearance Panel -->
+      <div id="appearance-panel" class="settings-tab-panel hidden">
+        <!-- Theme Selector -->
+        <div class="form-group">
+          <label>主题风格</label>
+          <div class="theme-selector" id="theme-selector">
+            <div class="theme-option active" data-theme="obsidian">
+              <div class="theme-swatch obsidian"></div>
+              <span class="theme-label">暗夜</span>
+            </div>
+            <div class="theme-option" data-theme="light">
+              <div class="theme-swatch light"></div>
+              <span class="theme-label">白昼</span>
+            </div>
+            <div class="theme-option" data-theme="midnight">
+              <div class="theme-swatch midnight"></div>
+              <span class="theme-label">午夜</span>
+            </div>
+            <div class="theme-option" data-theme="forest">
+              <div class="theme-swatch forest"></div>
+              <span class="theme-label">森林</span>
+            </div>
+            <div class="theme-option" data-theme="sunset">
+              <div class="theme-swatch sunset"></div>
+              <span class="theme-label">日落</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- General settings -->
+        <div class="form-group">
+          <label>默认 Temperature</label>
+          <input type="range" id="default-temp" min="0" max="2" step="0.1" value="0.7" />
+          <span class="range-display" id="default-temp-value">0.7</span>
+        </div>
+        <div class="form-group">
+          <label>默认 Max Tokens</label>
+          <input type="number" id="default-max-tokens" value="4096" min="256" max="32768" step="256" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chat-messages" class="chat-messages"></div>
+
+    <!-- Typing Indicator -->
+    <div id="typing-indicator" class="typing-indicator hidden">
+      <div class="typing-bubble"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <!-- File Preview -->
+      <div id="file-preview-area" class="file-preview-area hidden">
+        <div id="file-previews" class="file-previews"></div>
+      </div>
+
+      <!-- Images Preview (multi-image support) -->
+      <div id="images-preview" class="images-preview hidden">
+        <div id="images-list" class="images-list"></div>
+      </div>
+
+      <!-- Input Row -->
+      <div class="input-row-main">
+        <textarea id="message-input" placeholder="输入消息... (Shift+Enter 换行)" rows="1"></textarea>
+        <div class="input-actions">
+          <button id="upload-btn" class="icon-btn" title="上传文件">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </button>
+          <div class="screenshot-dropdown">
+            <button id="screenshot-btn" class="icon-btn" title="截图">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+              </svg>
+            </button>
+            <div class="screenshot-menu hidden" id="screenshot-menu">
+              <button class="screenshot-menu-item" id="screenshot-viewport">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                截图当前视口
+              </button>
+              <button class="screenshot-menu-item" id="screenshot-fullpage">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15h18M3 10h18M15 3v18"/></svg>
+                滚动截图 (整页)
+              </button>
+            </div>
+          </div>
+          <button id="send-btn" class="send-btn" title="发送">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Model Switcher Bar -->
+      <div id="model-bar" class="model-bar hidden">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;color:var(--text-tertiary)">
+          <path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 8v8M8 12h8"/>
+        </svg>
+        <select id="model-switcher" class="model-switcher-select"></select>
+        <span id="current-model-indicator" class="current-model-indicator"></span>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" multiple accept="*/*" style="display:none" />
+  <canvas id="stitch-canvas" style="display:none"></canvas>
+
+  <script src="../lib/highlight.min.js"></script>
+  <script src="../lib/marked.min.js"></script>
+  <script src="crypto.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
